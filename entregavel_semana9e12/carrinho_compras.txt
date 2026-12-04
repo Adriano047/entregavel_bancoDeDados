@@ -1,0 +1,34 @@
+# 1. ADICIONAR PRODUTOS AO CARRINHO
+
+HSET cart:user:1 produto:101 2
+HSET cart:user:1 produto:102 1
+
+# 2. CONSULTAR O CARRINHO
+
+HGETALL cart:user:1
+
+
+# 3. DEFINIR EXPIRACAO DE 24 HORAS
+# SIMULANDO ABANDONO DO CARRINHO
+
+EXPIRE cart:user:1 86400
+
+# Consultar tempo restante
+TTL cart:user:1
+
+
+# 4. CENARIO: CARRINHO ABANDONADO
+# O REDIS EXCLUI AUTOMATICAMENTE
+# A CHAVE APOS O TEMPO DE EXPIRACAO
+
+# Nao precisa executar DEL.
+# A expiracao ja realiza a exclusao.
+
+
+# 5. CENARIO: COMPRA FINALIZADA
+# EXCLUIR O CARRINHO IMEDIATAMENTE
+
+DEL cart:user:1
+
+# Verificar se a chave foi removida
+EXISTS cart:user:1

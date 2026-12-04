@@ -1,0 +1,55 @@
+// Criar usuários e produtos
+CREATE
+    // nó usuario
+    (joao:Usuario {id: 1, nome: "João"}),
+    (maria:Usuario {id: 2, nome: "Maria"}),
+    (pedro:Usuario {id: 3, nome: "Pedro"}),
+
+    // nó Produto
+    (notebook:Produto {id: 101, nome: "Notebook"}),
+    (mouse:Produto {id: 102, nome: "Mouse"}),
+    (teclado:Produto {id: 103, nome: "Teclado"});
+
+
+CREATE
+    //relacionar amigos
+    (joao)-[:AMIGO_DE]->(maria),
+    (maria)-[:AMIGO_DE]->(pedro),
+    
+    // mostar o que usuario comprou
+    (joao)-[:COMPROU]->(notebook),
+    (maria)-[:COMPROU]->(notebook),
+    (maria)-[:COMPROU]->(mouse),
+    (pedro)-[:COMPROU]->(teclado);
+
+// consulta que amigo de amigo
+(joao: Usuario {id: 1}) 
+-[:AMIGO_DE]->
+(amigo:Usuario)
+-[:AMIGO_DE]->
+(amigoDoAmigo:Usuario)
+-[:COMPROU]->
+(produto:Produto)
+
+WHERE amigoDoAmigo <> joao
+
+RETURN DISTINCT produto.nome AS recomendacao;
+
+//Recomendar o qeu um amigo de amigo comprou
+MATCH
+    (joao:Usuario {id: 1})
+    -[:COMPROU]->
+    (produtoEmComum:Produto)
+    <-[:COMPROU]-
+    (outroUsuario:Usuario)
+    -[:COMPROU]->
+    (produtoRecomendado:Produto)
+
+WHERE outroUsuario <> joao
+  AND NOT (joao)-[:COMPROU]->(produtoRecomendado)
+
+RETURN
+    produtoRecomendado.nome AS recomendacao,
+    COUNT(DISTINCT outroUsuario) AS usuariosInteressados
+
+ORDER BY usuariosInteressados DESC;
