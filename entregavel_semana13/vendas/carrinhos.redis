@@ -1,0 +1,18 @@
+# CONTEXTO VENDAS - REDIS
+
+# Criando carrinho do cliente 101
+HSET carrinho:101 produto_1 "Celular Samsung"
+HSET carrinho:101 produto_2 "Camiseta Básica"
+
+# Definindo quantidades
+HSET carrinho:101 quantidade_1 1
+HSET carrinho:101 quantidade_2 2
+
+# Definindo expiração de 30 minutos
+EXPIRE carrinho:101 1800
+
+# Recuperando todos os itens do carrinho
+HGETALL carrinho:101
+
+# Verificando o tempo restante
+TTL carrinho:101
